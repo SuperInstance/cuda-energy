@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- `request_energy` with a NaN or infinite amount returns 0. Before, it handed over the pool.
+- README: the apoptosis counter is not of consecutive ticks.
+
 ## 0.2.0
 
 - `consume` and pool transfers refuse negative and non-finite amounts.
