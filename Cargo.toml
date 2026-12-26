@@ -1,11 +1,12 @@
 [package]
 name = "cuda-energy"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "ATP budgets, circadian rhythm, apoptosis, epigenetic memory"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/Lucineer/cuda-energy"
+license = "MIT"
+repository = "https://github.com/SuperInstance/cuda-energy"
 readme = "README.md"
+exclude = ["AGENT.md", "CLAUDE.md", "memory/", "target/"]
 keywords = ["ai", "fleet", "agent", "rust"]
 categories = ["science"]
 
