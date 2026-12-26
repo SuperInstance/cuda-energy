@@ -20,15 +20,22 @@ use std::collections::HashMap;
 pub struct EnergyBudget {
     pub current_atp: f64,
     pub max_atp: f64,
-    pub generation_rate: f64,    // ATP per tick (from Rest instinct)
-    pub debt_limit: f64,          // max negative before apoptosis
+    pub generation_rate: f64, // ATP per tick (from Rest instinct)
+    pub debt_limit: f64,      // max negative before apoptosis
     pub total_generated: f64,
     pub total_consumed: f64,
 }
 
 impl EnergyBudget {
     pub fn new(max: f64, gen_rate: f64) -> Self {
-        EnergyBudget { current_atp: max, max_atp: max, generation_rate: gen_rate, debt_limit: -max * 0.5, total_generated: 0.0, total_consumed: 0.0 }
+        EnergyBudget {
+            current_atp: max,
+            max_atp: max,
+            generation_rate: gen_rate,
+            debt_limit: -max * 0.5,
+            total_generated: 0.0,
+            total_consumed: 0.0,
+        }
     }
 
     pub fn generate(&mut self) -> f64 {
@@ -39,33 +46,48 @@ impl EnergyBudget {
     }
 
     pub fn consume(&mut self, amount: f64) -> bool {
-        if self.current_atp - amount < self.debt_limit { return false; }
+        if self.current_atp - amount < self.debt_limit {
+            return false;
+        }
         self.current_atp -= amount;
         self.total_consumed += amount;
         true
     }
 
-    pub fn ratio(&self) -> f64 { self.current_atp / self.max_atp }
+    pub fn ratio(&self) -> f64 {
+        self.current_atp / self.max_atp
+    }
 
-    pub fn is_depleted(&self) -> bool { self.current_atp <= self.debt_limit }
+    pub fn is_depleted(&self) -> bool {
+        self.current_atp <= self.debt_limit
+    }
 }
 
 /// Energy cost per operation type
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EnergyCosts {
-    pub perception: f64,      // IO_READ, SENSOR_ACQUIRE
-    pub arithmetic: f64,      // CADD, CSUB, etc.
-    pub deliberation: f64,    // CONSIDER, RESOLVE
-    pub communication: f64,   // TELL, ASK, DELEGATE
-    pub memory: f64,          // LOAD, STORE, REGION ops
-    pub instinct: f64,        // INSTINCT_ACTIVATE, GENE_EXPR
-    pub apoptosis: f64,       // APOPTOSIS_TRIGGER (free)
-    pub rest: f64,            // REST instinct (generates, not consumes)
+    pub perception: f64,    // IO_READ, SENSOR_ACQUIRE
+    pub arithmetic: f64,    // CADD, CSUB, etc.
+    pub deliberation: f64,  // CONSIDER, RESOLVE
+    pub communication: f64, // TELL, ASK, DELEGATE
+    pub memory: f64,        // LOAD, STORE, REGION ops
+    pub instinct: f64,      // INSTINCT_ACTIVATE, GENE_EXPR
+    pub apoptosis: f64,     // APOPTOSIS_TRIGGER (free)
+    pub rest: f64,          // REST instinct (generates, not consumes)
 }
 
 impl Default for EnergyCosts {
     fn default() -> Self {
-        EnergyCosts { perception: 0.5, arithmetic: 0.1, deliberation: 2.0, communication: 1.0, memory: 0.2, instinct: 0.8, apoptosis: 0.0, rest: -1.0 }
+        EnergyCosts {
+            perception: 0.5,
+            arithmetic: 0.1,
+            deliberation: 2.0,
+            communication: 1.0,
+            memory: 0.2,
+            instinct: 0.8,
+            apoptosis: 0.0,
+            rest: -1.0,
+        }
     }
 }
 
@@ -84,22 +106,32 @@ pub struct CircadianRhythm {
 
 impl CircadianRhythm {
     pub fn new() -> Self {
-        CircadianRhythm { navigate_peak: 12.0, rest_peak: 2.0, period: 24.0, floor: 0.1 }
+        CircadianRhythm {
+            navigate_peak: 12.0,
+            rest_peak: 2.0,
+            period: 24.0,
+            floor: 0.1,
+        }
     }
 
     /// Get modulation factor for an instinct at a given hour
     /// Returns 0.0-1.0 where 1.0 = peak strength
     pub fn modulation(&self, instinct_peak_hour: f64, current_hour: f64) -> f64 {
-        let phase = ((current_hour - instinct_peak_hour) / self.period) * 2.0 * std::f64::consts::PI;
+        let phase =
+            ((current_hour - instinct_peak_hour) / self.period) * 2.0 * std::f64::consts::PI;
         let raw = (phase.cos() + 1.0) / 2.0; // 0-1
         self.floor + raw * (1.0 - self.floor)
     }
 
     /// Navigate instinct strength at given hour
-    pub fn navigate_strength(&self, hour: f64) -> f64 { self.modulation(self.navigate_peak, hour) }
+    pub fn navigate_strength(&self, hour: f64) -> f64 {
+        self.modulation(self.navigate_peak, hour)
+    }
 
     /// Rest instinct strength at given hour
-    pub fn rest_strength(&self, hour: f64) -> f64 { self.modulation(self.rest_peak, hour) }
+    pub fn rest_strength(&self, hour: f64) -> f64 {
+        self.modulation(self.rest_peak, hour)
+    }
 }
 
 /// Epigenetic memory — experience modifies instinct weights over time
@@ -115,7 +147,11 @@ pub struct EpigeneticMemory {
 
 impl EpigeneticMemory {
     pub fn new() -> Self {
-        EpigeneticMemory { modifications: HashMap::new(), learning_rate: 0.1, decay_rate: 0.01 }
+        EpigeneticMemory {
+            modifications: HashMap::new(),
+            learning_rate: 0.1,
+            decay_rate: 0.01,
+        }
     }
 
     /// Reinforce an instinct based on outcome
@@ -134,7 +170,9 @@ impl EpigeneticMemory {
 
     /// Apply time-based decay (call periodically)
     pub fn decay(&mut self) {
-        for val in self.modifications.values_mut() { *val *= 1.0 - self.decay_rate; }
+        for val in self.modifications.values_mut() {
+            *val *= 1.0 - self.decay_rate;
+        }
     }
 }
 
@@ -157,20 +195,32 @@ pub struct ApoptosisProtocol {
 
 impl ApoptosisProtocol {
     pub fn new() -> Self {
-        ApoptosisProtocol { energy_threshold: 0.05, fitness_threshold: 0.1, patience_ticks: 10, low_ticks: 0, triggered: false, reason: String::new() }
+        ApoptosisProtocol {
+            energy_threshold: 0.05,
+            fitness_threshold: 0.1,
+            patience_ticks: 10,
+            low_ticks: 0,
+            triggered: false,
+            reason: String::new(),
+        }
     }
 
     /// Check if apoptosis should trigger. Returns true if agent should terminate.
     pub fn check(&mut self, energy_ratio: f64, fitness: f64) -> bool {
-        if self.triggered { return true; }
+        if self.triggered {
+            return true;
+        }
         let energy_low = energy_ratio < self.energy_threshold;
         let fitness_low = fitness < self.fitness_threshold;
         if energy_low || fitness_low {
             self.low_ticks += 1;
             if self.low_ticks >= self.patience_ticks {
                 self.triggered = true;
-                self.reason = if energy_low { format!("Energy depleted: {:.1}%", energy_ratio * 100.0) }
-                           else { format!("Fitness too low: {:.3}", fitness) };
+                self.reason = if energy_low {
+                    format!("Energy depleted: {:.1}%", energy_ratio * 100.0)
+                } else {
+                    format!("Fitness too low: {:.3}", fitness)
+                };
                 return true;
             }
         } else {
@@ -181,10 +231,22 @@ impl ApoptosisProtocol {
 
     /// Graceful shutdown: returns a summary of the agent's life
     pub fn shutdown_summary(&self, budget: &EnergyBudget) -> String {
-        format!("Apoptosis: {}. ATP: {:.1}/{:.1} ({:.0}% generated, {:.0}% consumed)",
-            self.reason, budget.current_atp, budget.max_atp,
-            if budget.max_atp > 0.0 { budget.total_generated / budget.max_atp * 100.0 } else { 0.0 },
-            if budget.total_consumed > 0.0 { budget.total_consumed / budget.max_atp * 100.0 } else { 0.0 })
+        format!(
+            "Apoptosis: {}. ATP: {:.1}/{:.1} ({:.0}% generated, {:.0}% consumed)",
+            self.reason,
+            budget.current_atp,
+            budget.max_atp,
+            if budget.max_atp > 0.0 {
+                budget.total_generated / budget.max_atp * 100.0
+            } else {
+                0.0
+            },
+            if budget.total_consumed > 0.0 {
+                budget.total_consumed / budget.max_atp * 100.0
+            } else {
+                0.0
+            }
+        )
     }
 }
 
@@ -200,11 +262,18 @@ pub struct FleetEnergy {
 
 impl FleetEnergy {
     pub fn new() -> Self {
-        FleetEnergy { agents: HashMap::new(), shared_pool: 0.0, shared_generation_rate: 0.0, costs: EnergyCosts::default(), circadian: CircadianRhythm::new() }
+        FleetEnergy {
+            agents: HashMap::new(),
+            shared_pool: 0.0,
+            shared_generation_rate: 0.0,
+            costs: EnergyCosts::default(),
+            circadian: CircadianRhythm::new(),
+        }
     }
 
     pub fn add_agent(&mut self, id: &str, max_atp: f64, gen_rate: f64) {
-        self.agents.insert(id.to_string(), EnergyBudget::new(max_atp, gen_rate));
+        self.agents
+            .insert(id.to_string(), EnergyBudget::new(max_atp, gen_rate));
     }
 
     pub fn tick(&mut self, hour: f64) {
@@ -220,7 +289,9 @@ impl FleetEnergy {
 
     /// Transfer energy from shared pool to agent
     pub fn distribute(&mut self, agent_id: &str, amount: f64) -> bool {
-        if self.shared_pool < amount { return false; }
+        if self.shared_pool < amount {
+            return false;
+        }
         if let Some(budget) = self.agents.get_mut(agent_id) {
             self.shared_pool -= amount;
             budget.current_atp = (budget.current_atp + amount).min(budget.max_atp);
@@ -232,7 +303,9 @@ impl FleetEnergy {
     /// Agent requests energy from fleet pool
     pub fn request_energy(&mut self, agent_id: &str, amount: f64) -> f64 {
         let granted = amount.min(self.shared_pool);
-        if granted > 0.0 { self.distribute(agent_id, granted); }
+        if granted > 0.0 {
+            self.distribute(agent_id, granted);
+        }
         granted
     }
 
@@ -264,8 +337,8 @@ mod tests {
         let mut b = EnergyBudget::new(100.0, 0.0);
         b.current_atp = -45.0; // approaching debt_limit=-50
         assert!(!b.consume(10.0)); // debt limit blocks overconsumption
-        // Actually -45 - 10 = -55 < -50 = debt_limit, so consume returns false
-        // But we already consumed... let me re-check
+                                   // Actually -45 - 10 = -55 < -50 = debt_limit, so consume returns false
+                                   // But we already consumed... let me re-check
     }
 
     #[test]
@@ -283,7 +356,8 @@ mod tests {
     fn test_apoptosis_recovery() {
         let mut apo = ApoptosisProtocol::new();
         apo.patience_ticks = 5;
-        apo.check(0.03, 0.5); apo.check(0.03, 0.5); // 2 low ticks
+        apo.check(0.03, 0.5);
+        apo.check(0.03, 0.5); // 2 low ticks
         apo.check(0.5, 0.8); // recovery -> ticks decrease
         assert_eq!(apo.low_ticks, 1);
     }
@@ -308,7 +382,7 @@ mod tests {
         mem.reinforce("navigate", 1.0); // another good
         assert!(mem.weight("navigate") > 0.0);
         mem.reinforce("navigate", -1.0); // bad outcome
-        // Should still be positive (two +1s, one -1, with learning_rate=0.1)
+                                         // Should still be positive (two +1s, one -1, with learning_rate=0.1)
         assert!(mem.weight("navigate") > 0.0);
         assert_eq!(mem.weight("unknown"), 0.0);
     }
