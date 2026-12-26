@@ -360,6 +360,10 @@ impl FleetEnergy {
 
     /// Ask for energy from the pool. Returns what the agent actually received.
     pub fn request_energy(&mut self, agent_id: &str, amount: f64) -> f64 {
+        // `min` would turn a NaN request into the whole pool.
+        if !amount.is_finite() {
+            return 0.0;
+        }
         let asked = amount.min(non_negative(self.shared_pool));
         self.transfer(agent_id, asked).unwrap_or(0.0)
     }
@@ -520,3 +524,20 @@ mod tests {
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
+
+#[cfg(test)]
+mod request_tests {
+    use super::*;
+
+    #[test]
+    fn a_request_that_is_not_a_finite_number_gets_nothing() {
+        let mut fleet = FleetEnergy::new();
+        fleet.add_agent("a", 100.0, 0.0);
+        assert!(fleet.agents.get_mut("a").unwrap().consume(50.0));
+        fleet.shared_pool = 40.0;
+        for amount in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0] {
+            assert_eq!(fleet.request_energy("a", amount), 0.0, "{amount}");
+        }
+        assert_eq!(fleet.shared_pool, 40.0);
+    }
+}

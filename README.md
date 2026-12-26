@@ -37,7 +37,7 @@ Outcomes you report move a weight per instinct name, between -1 and 1; `decay` f
 Graceful self-termination when fitness drops:
 - Energy threshold: 0.05
 - Fitness threshold: 0.1
-- Patience: 10 consecutive low ticks before trigger
+- Patience: 10. A low tick adds one, a good tick takes one off; it triggers at 10
 - It reports; stopping the agent is up to you
 
 ## Install
